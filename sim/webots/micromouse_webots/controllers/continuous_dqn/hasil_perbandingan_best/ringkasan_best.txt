@@ -4,3 +4,5 @@ Q-learning: episode 1396, konvergen 1396, goal pertama 173, evaluasi 10/10, kepu
    peta + rintangan: 0/20 sampai target
 DQN: episode 673, konvergen 673, goal pertama 46, evaluasi 10/10, keputusan 168.3, jalur 2.78 m
    peta + rintangan: 3/20 sampai target
+SAC: episode 697, konvergen 697, goal pertama 577, evaluasi 10/10, keputusan 256.1, jalur 3.21 m
+   peta + rintangan: 0/20 sampai target

@@ -411,6 +411,18 @@ bullet Keluaran).
   mengembalikan `None` bila world lama belum punya Display ini -> fungsi langsung
   return, tidak error.
 
+- **continuous_sac — SAC aksi kontinu** (perbandingan Q-learning vs DQN vs SAC): controller
+  `controllers/continuous_sac/` (`sac_agent.py` aktor Gaussian+tanh, dua kritik, alpha otomatis;
+  `continuous_sac.py`; `analisis.py` membungkus analisis Q-learning), dunia
+  `micromouse_continuous_sac.wbt` dan `_sac_rintangan.wbt`. Aksi = kecepatan roda kontinu [-5, 10] rad/s;
+  penalti putar di tempat lewat `is_spin()` di `arena_env.py`. Hasil best: `sac_model_best.pt`,
+  `episode_log_best.csv`, `eval_result_best.json`, `eval_result_rintangan_best.json`, `hasil_analisis/*_best.*`
+  (konvergen episode 697, evaluasi 10/10, 0/20 di peta rintangan). Perbandingan tiga algoritma:
+  `python analisis_best.py` di `continuous_dqn/` -> `hasil_perbandingan_best/`. Env: `MM_SEED`, `MM_EPISODES`,
+  `MM_WARMUP` (3000), `MM_PATIENCE`, `MM_OUT`, `MM_EVAL_ONLY`, `MM_MODEL`. Keluaran non-`_best` dan `seed/`
+  di-gitignore. Percobaan varian (annealing entropi, alpha minimum) disimpan di luar repo
+  (`temporary_files/hasil_seed/sac_varian_eksperimen`); tidak dipakai.
+
 ## Hardware — catatan dari review skematik
 
 - MCU: STM32F401CCU6 Blackpill. Footprint EasyEDA yang dipakai bernama

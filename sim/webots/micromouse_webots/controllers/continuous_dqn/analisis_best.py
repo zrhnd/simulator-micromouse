@@ -1,11 +1,11 @@
-"""Perbandingan dua model *_best: Q-learning (continuous_qlearning) vs DQN (continuous_dqn).
+"""Perbandingan tiga model *_best: Q-learning (continuous_qlearning), DQN (continuous_dqn), SAC (continuous_sac).
 
 Membaca episode_log_best.csv dan eval_result_best.json (serta eval_result_rintangan_best.json bila ada) dari kedua
-controller, lalu menulis grafik perbandingan ke hasil_perbandingan_best/ (bernama berakhiran _best):
+controller (ketiganya), lalu menulis grafik perbandingan ke hasil_perbandingan_best/ (bernama berakhiran _best):
     01_success_rate_best          kurva success rate (rata-rata 50 episode) kedua algoritma dalam satu grafik
     02_keputusan_per_goal_best    keputusan per episode sukses (rata-rata bergerak 20 episode)
-    03_jalur_evaluasi_best        jalur evaluasi greedy, Q-learning (kiri) dan DQN (kanan)
-    04_jalur_peta_rintangan_best  jalur evaluasi di peta + rintangan tambahan, Q-learning (kiri) dan DQN (kanan)
+    03_jalur_evaluasi_best        jalur evaluasi greedy: Q-learning, DQN, SAC (kiri ke kanan)
+    04_jalur_peta_rintangan_best  jalur evaluasi di peta + rintangan tambahan, urutan sama
     ringkasan_best.txt            angka-angka pembanding
 
 Pakai: python analisis_best.py        (dari folder ini, di luar Webots)
@@ -19,12 +19,22 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 QDIR = HERE.parent / "continuous_qlearning"
+SDIR = HERE.parent / "continuous_sac"
 sys.path.insert(0, str(QDIR))
 import analisis as qa                                    # noqa: E402
+import csv                                               # noqa: E402
 
 plt = qa.plt
-ALGS = (("Q-learning", QDIR, "#d9822b"), ("DQN", HERE, "#3b6fd4"))
+ALGS = (("Q-learning", QDIR, "#d9822b"), ("DQN", HERE, "#3b6fd4"), ("SAC", SDIR, "#7a4fb5"))
 OUT = HERE / "hasil_perbandingan_best"
+
+
+def load_log_any(path):
+    """Kolom yang dipakai perbandingan (ep, out, dec). Log SAC tidak punya kolom epsilon, jadi dibaca langsung."""
+    txt = Path(path).read_bytes().replace(b"\x00", b"").decode("utf-8", "ignore")
+    rows = [r for r in csv.DictReader(txt.splitlines()) if (r.get("episode") or "").strip().isdigit() and r.get("outcome")]
+    return {"ep": np.array([int(r["episode"]) for r in rows]), "out": np.array([r["outcome"] for r in rows]),
+            "dec": np.array([int(r["decisions"]) for r in rows])}
 
 
 def path_len(p):
@@ -42,7 +52,7 @@ def save(name, fig):
 def main():
     D = {}
     for name, d, col in ALGS:
-        D[name] = {"log": qa.load_log(d / "episode_log_best.csv"),
+        D[name] = {"log": load_log_any(d / "episode_log_best.csv"),
                    "ev": json.loads((d / "eval_result_best.json").read_text(encoding="utf-8"))}
         r = d / "eval_result_rintangan_best.json"
         D[name]["rint"] = json.loads(r.read_text(encoding="utf-8")) if r.exists() else None
@@ -75,7 +85,7 @@ def main():
                               ("04_jalur_peta_rintangan_best", "rint", "Jalur evaluasi di peta + rintangan tambahan")):
         if any(D[n][key] is None for n, _, _ in ALGS):
             continue
-        fig, axes = plt.subplots(1, 2, figsize=(14, 7))
+        fig, axes = plt.subplots(1, 3, figsize=(21, 7.5))
         for ax, (name, _, col) in zip(axes, ALGS):
             lay = D[name][key]
             qa.panel_paths(ax, lay, f"{name}: {title} ({lay['success']}/{lay['n']} sampai target)")

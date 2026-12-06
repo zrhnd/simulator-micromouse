@@ -1,0 +1,34 @@
+RINGKASAN TRAINING (SAC, aksi kontinu: kecepatan roda kiri/kanan)
+  episode            : 697 (ep 1-697)
+  hasil              : goal 95 (14%), tabrakan 17, macet 585, timeout 0
+  success rate maks  : 0.96 (jendela 50) di episode 697
+  alpha akhir        : 0.0145
+  langkah di bahaya  : rata-rata 0.1 per episode
+
+EVALUASI GREEDY (aksi rata-rata aktor)
+  sampai target      : 10/10
+  arah   0.0 deg    : 2/2 goal
+  arah  22.5 deg    : 2/2 goal
+  arah  45.0 deg    : 2/2 goal
+  arah  67.5 deg    : 2/2 goal
+  arah  90.0 deg    : 2/2 goal
+  langkah (goal)     : 251-263 keputusan (~34 s)
+
+100 EPISODE TERAKHIR
+  hasil              : goal 86, collision 0, stuck 14, timeout 0
+  keputusan per goal : rata-rata 287 (min 268, maks 319)
+  Q rata-rata        : 1.50 (batas atas target 8)
+  roda kiri / kanan  : 5.51 / 5.74 rad/s; putar di tempat 4% keputusan
+  titik gagal terbanyak (jenis, x, y): ('stuck', 0.2, 0.2) x7; ('stuck', 0.2, 0.5) x3; ('stuck', 0.2, 0.3) x1; ('stuck', 0.3, 0.5) x1; ('stuck', 0.4, 0.4) x1
+
+EVALUASI PER ARAH (detail uji)
+  arah   0.0: goal       263 keputusan, hazard 0
+  arah   0.0: goal       263 keputusan, hazard 0
+  arah  22.5: goal       257 keputusan, hazard 0
+  arah  22.5: goal       258 keputusan, hazard 0
+  arah  45.0: goal       255 keputusan, hazard 0
+  arah  45.0: goal       256 keputusan, hazard 0
+  arah  67.5: goal       253 keputusan, hazard 0
+  arah  67.5: goal       254 keputusan, hazard 0
+  arah  90.0: goal       251 keputusan, hazard 0
+  arah  90.0: goal       251 keputusan, hazard 0

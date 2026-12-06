@@ -62,6 +62,12 @@ ACTION_NAMES = ("lurus-cepat", "lurus-pelan", "kiri-landai", "kanan-landai", "ki
                 "kanan-tajam", "kiri-tajam-pelan", "kanan-tajam-pelan", "putar-kiri", "putar-kanan")
 SPIN_ACTIONS = (8, 9)     # indeks aksi yang dikenai R_SPIN (hanya putar di tempat)
 
+def is_spin(wl, wr):
+    """Putar di tempat untuk aksi kontinu (SAC): roda berlawanan arah dan komponen maju hampir nol, |wl+wr| <= 0,5 x
+    roda tercepat. Setara dengan aksi 8 dan 9 (-5,5)/(5,-5); busur dengan satu roda sedikit mundur tidak dihukum."""
+    return wl * wr < 0 and abs(wl + wr) <= 0.5 * max(abs(wl), abs(wr))
+
+
 # Batas bin sensor IR (nilai ADC, makin besar makin dekat; urutan dari terdekat).
 # FL/FR (lurus ke depan), jarak moncong robot ke rintangan hasil ukur respons sensor:
 #   >= 1150 : < ~40 mm     >= 470 : 40-80 mm     >= 150 : 80-150 mm     lainnya : > 150 mm
@@ -409,7 +415,8 @@ class ArenaEnv:
         return (fl, fr, dl, dr, bearing, dist, hazard, x, y, yaw)
 
     def step(self, action):
-        wl, wr = ACTIONS[action]
+        # action = indeks ke ACTIONS (Q-learning, DQN) ATAU pasangan (wl, wr) rad/s langsung (SAC, aksi kontinu)
+        wl, wr = action if isinstance(action, (tuple, list)) else ACTIONS[action]
         self.set_wheels(wl, wr)
         collided = False
         for _ in range(DECISION_STEPS):
@@ -425,7 +432,7 @@ class ArenaEnv:
             if cell not in self._visited:
                 self._visited.add(cell)
                 reward += self._explore_bonus(cell)
-        if action in SPIN_ACTIONS:
+        if is_spin(wl, wr) if isinstance(action, (tuple, list)) else (action in SPIN_ACTIONS):
             reward += R_SPIN
         self._prev_dist = d
         x, y, _ = self.true_pose()
